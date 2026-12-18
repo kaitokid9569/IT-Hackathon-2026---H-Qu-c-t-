@@ -2,7 +2,7 @@
 
 Khởi chạy:
     python web/server.py
-Sau đó mở: http://127.0.0.1:8000 (hoặc http://localhost:8000).
+Sau đó mở: http://127.0.0.1:8000 (trang giới thiệu) hoặc http://127.0.0.1:8000/app (bàn tối ưu).
 """
 from __future__ import annotations
 
@@ -73,7 +73,10 @@ TERMINAL_STATES = frozenset({"completed", "cancelled", "timed_out", "failed"})
 
 # Danh sách tĩnh duy nhất được phép phục vụ (không dùng SimpleHTTPRequestHandler để tránh lộ file/thư mục ngoài ý muốn)
 STATIC_ASSETS: Dict[str, Tuple[str, str]] = {
-    "/": ("index.html", "text/html; charset=utf-8"),
+    "/": ("landing.html", "text/html; charset=utf-8"),
+    "/landing.css": ("landing.css", "text/css; charset=utf-8"),
+    "/landing.js": ("landing.js", "application/javascript; charset=utf-8"),
+    "/app": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "application/javascript; charset=utf-8"),
@@ -91,6 +94,10 @@ CSP_HEADER = (
     "frame-ancestors 'none'; "
     "form-action 'none'"
 )
+
+# Riêng landing page: cho phép nhúng video YouTube (chế độ không cookie) làm nền hero.
+LANDING_CSP_HEADER = CSP_HEADER + "; frame-src https://www.youtube-nocookie.com"
+LANDING_ROUTES = {"/"}
 
 
 def _reject_json_const(c: str):
@@ -1242,17 +1249,17 @@ class TacHandler(BaseHTTPRequestHandler):
             return
         super().log_message(fmt, *args)
 
-    def _send_common_headers(self, is_api: bool) -> None:
+    def _send_common_headers(self, is_api: bool, csp: str = CSP_HEADER) -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", CSP_HEADER)
+        self.send_header("Content-Security-Policy", csp)
         if is_api:
             self.send_header("Cache-Control", "no-store")
         else:
             self.send_header("Cache-Control", "public, max-age=60")
 
-    def _send_bytes(self, body: bytes, content_type: str, code: int = 200, *, is_api: bool = False, head_only: bool = False, close: bool = False) -> None:
+    def _send_bytes(self, body: bytes, content_type: str, code: int = 200, *, is_api: bool = False, head_only: bool = False, close: bool = False, csp: str = CSP_HEADER) -> None:
         # R3-L1: luôn nâng HTTP/0.9 -> HTTP/1.1 để mọi phản hồi (kể cả lỗi Host từ do_GET) đều có status line & CSP
         if getattr(self, "request_version", "HTTP/0.9") == "HTTP/0.9":
             self.request_version = "HTTP/1.1"
@@ -1261,7 +1268,7 @@ class TacHandler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
-        self._send_common_headers(is_api=is_api)
+        self._send_common_headers(is_api=is_api, csp=csp)
         if close:
             self.send_header("Connection", "close")
         self.end_headers()
@@ -1548,7 +1555,8 @@ class TacHandler(BaseHTTPRequestHandler):
                 fpath = (base / fname).resolve(strict=True)
                 if fpath.parent != base or not fpath.is_file():
                     return self._json({"error": "Không tìm thấy tài nguyên"}, 404, head_only=head_only)
-                return self._send_bytes(fpath.read_bytes(), ctype, is_api=False, head_only=head_only)
+                csp = LANDING_CSP_HEADER if route in LANDING_ROUTES else CSP_HEADER
+                return self._send_bytes(fpath.read_bytes(), ctype, is_api=False, head_only=head_only, csp=csp)
             except OSError:
                 return self._json({"error": "Không đọc được tài nguyên"}, 500, head_only=head_only)
 
@@ -1827,10 +1835,22 @@ def create_server(
     return srv
 
 
+def _force_utf8_stdio() -> None:
+    """Console Windows mặc định dùng cp1252/cp1258: in tiếng Việt sẽ ném UnicodeEncodeError và làm sập server."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
+
+
 if __name__ == "__main__":
+    _force_utf8_stdio()
     port = int(os.environ.get("PORT", 8000))
     srv = create_server("127.0.0.1", port)
-    print(f"Tấc Web Demo đang chạy tại http://127.0.0.1:{srv.server_port} (spyrrow={srv.spyrrow_ver or 'chưa cài'})")
+    print(f"FabricForge Web Demo đang chạy tại http://127.0.0.1:{srv.server_port} (spyrrow={srv.spyrrow_ver or 'chưa cài'})")
+    print(f"  Trang giới thiệu: http://127.0.0.1:{srv.server_port}/")
+    print(f"  Bàn tối ưu:       http://127.0.0.1:{srv.server_port}/app", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

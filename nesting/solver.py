@@ -1278,6 +1278,46 @@ def solve(inp, time_limit=100.0, verbose=False, workers=None, t_start=None, rese
             geo_raw_json = None
             geo_n = 0
 
+    # Mảnh chỉ vừa tấm khi xoay xiên (vd. thanh 6100 × 5 mm trên tấm 6000 × 1500): `sparrow` kéo mảnh về nằm ngang
+    # còn C1 chỉ dùng góc rời rạc, nên cả hai trả n = 0. Chuyển sang bộ xếp riêng `tilt_packer` (thuần Python + Shapely),
+    # chỉ kích hoạt khi phát hiện ca này; dữ liệu rập thông thường (1000/1000 file train) không đi qua nhánh này.
+    if CFG_OVERRIDE.get("tilt_fallback", True) and geo_n == 0 and hard > time.monotonic():
+        try:
+            import tilt_packer
+            if tilt_packer.needs_tilted_fit(inp) and tilt_packer.proven_infeasible(inp):
+                # Chứng minh chặt (cận Lipschitz trên hộp bao xoay) có mảnh không vừa ở mọi góc: n = 0 là tối ưu,
+                # trả ngay danh sách rỗng hợp lệ (WA = L × W) để thắng phá hòa theo thời gian chạy.
+                if verbose:
+                    _safe_stderr("tilt_packer=" + json.dumps({"n": 0, "proven_infeasible": True,
+                                                              "t": round(time.monotonic() - t0, 3)}))
+                _emit_progress(eff_cb, t0, "job_completed", engine="tilt_packer", n_best=0, detail="proven_infeasible")
+                return {"placements": []}
+            if tilt_packer.needs_tilted_fit(inp):
+                now_t = time.monotonic()
+                tilt_dl = hard - min(2.0, 0.2 * max(0.0, hard - now_t))
+                tilt_log = {}
+                _emit_progress(eff_cb, t0, "engine_selected", engine="tilt_packer", detail="tilted_fit")
+                tilt_res = tilt_packer.solve(inp, deadline=tilt_dl, log=tilt_log)
+                if verbose:
+                    _safe_stderr("tilt_packer=" + json.dumps({
+                        "n": int(tilt_res["n_strict"]) if tilt_res else 0,
+                        "variants": tilt_log.get("variants"), "max_sets": tilt_log.get("max_sets"),
+                        "t": round(time.monotonic() - t0, 3),
+                    }))
+                if tilt_res is not None and tilt_res.get("n_strict", 0) > 0:
+                    t_n = int(tilt_res["n_strict"])
+                    fb["verified_json"] = tilt_res["raw_json"]
+                    fb["verified_json_n"] = t_n
+                    fb["engine_used"] = "tilt_packer"
+                    fb["out"] = tilt_res["out"]
+                    fb["returned_n"] = max(int(fb.get("returned_n") or 0), t_n)
+                    _emit_progress(eff_cb, t0, "incumbent_validated", engine="tilt_packer", n_best=t_n, detail="tilted_fit")
+                    _emit_progress(eff_cb, t0, "job_completed", engine="tilt_packer", n_best=t_n)
+                    return tilt_res["out"]
+        except Exception as te:
+            if verbose:
+                _safe_stderr(f"tilt_packer_error={type(te).__name__}: {te}")
+
     # C1 + H1: tự cấp checkpoint HMAC tạm cho lời gọi public `solve()`, dọn sạch trong `finally`,
     # và tuyệt đối KHÔNG đặt `return` bên trong `finally:` để không ghi đè incumbent hợp lệ!
     if CFG_OVERRIDE.get("engine") == "sparrow":  # E15–C3.1

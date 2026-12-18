@@ -7,3 +7,7 @@ scratch_png.py
 nesting/results/runs/*/outputs/
 nesting/results/runs/*/logs/
 *.tmp[0-9]*
+
+# Tài liệu thi gốc (không đưa lên repo)
+*.doc
+*.docx

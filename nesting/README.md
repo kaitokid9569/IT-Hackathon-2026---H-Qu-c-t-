@@ -39,7 +39,9 @@ git clone https://github.com/miqua2308/ITHackathon.git ../data/ITHackathon
 | Kiểm tra lời giải (validator độc lập strict) | `python validator.py input.json output.json` |
 | Vẽ SVG | `python render.py input.json output.json out.svg` |
 | Chạy kiểm thử hồi quy & đối kháng | `python -m pytest -q` |
-| Web demo offline (4 tab: Tối ưu, A/B, Visual QA, PPJ) | `python web/server.py`, sau đó mở `http://localhost:8000` (hoặc đặt `PORT=18080`) |
+| Web demo offline (4 tab: Tối ưu, A/B, Visual QA, PPJ) | `python web/server.py`, sau đó mở `http://localhost:8000` (trang giới thiệu) hoặc `http://localhost:8000/app` (bàn tối ưu); đổi cổng bằng `PORT=18080` |
+| Kiểm thử bám nguyên văn ví dụ của đề | `python -m pytest -q tests/test_spec_examples.py` |
+| Kiểm thử bộ xếp mảnh xoay xiên (`tilt_packer.py`) | `python -m pytest -q tests/test_tilt_packer.py`; tắt nhánh bằng `--override '{"tilt_fallback": false}'` |
 | Chạy kiểm thử ngoài phân phối OOD 83 ca (9 họ) | `python benchmarks/gen_ood_suite.py --run --time 30 --workers 4` |
 
 `--time` là ngân sách **end-to-end** tính từ lúc tiến trình khởi động (mặc định `100 s`, chừa biên an toàn ~20 s so với giới hạn cứng `120 s` của đề). Dùng `--workers` để chỉ định số luồng/tiến trình nếu cần.

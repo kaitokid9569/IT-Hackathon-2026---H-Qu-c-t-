@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FabricForge xếp rập 2D phi quy tắc lên tấm vải 6 m trong dưới 120 giây, rồi kiểm định từng khe cắt bằng validator hình học độc lập.">
+  <meta name="theme-color" content="#f1ece1">
+  <title>FabricForge - Xếp rập sát từng milimét</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/landing.css?v=9">
+  <script src="/landing.js?v=6" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Bỏ qua tới nội dung</a>
+
+  <header class="nav" id="siteNav">
+    <div class="wrap nav-row">
+      <a class="brand" href="/" aria-label="FabricForge, trang chủ">
+        <img src="/logo.svg" alt="" width="28" height="28">
+        <span>FabricForge</span>
+      </a>
+      <nav class="nav-menu" id="navMenu" aria-label="Mục chính">
+        <ul class="nav-links">
+          <li><a href="#so-do">Sơ đồ thật</a></li>
+          <li><a href="#cach-hoat-dong">Cách làm</a></li>
+          <li><a href="#dung-luat">Luật đề</a></li>
+          <li><a href="#cong-cu">Công cụ</a></li>
+          <li><a href="#so-lieu">Số liệu</a></li>
+        </ul>
+        <a class="btn btn-small" href="/app">Mở bàn tối ưu</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navMenu">
+        <span class="menu-ico" aria-hidden="true"></span>
+        <span class="sr">Mở menu</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero: video dây chuyền Phong Phú tràn màn hình -->
+    <section class="hero">
+      <div class="hero-media" aria-hidden="true">
+        <div class="hero-video" id="heroVideo" data-yt="duydav1cDEI" data-start="303" data-end="385"></div>
+        <div class="hero-scrim"></div>
+      </div>
+      <div class="wrap hero-grid">
+        <div data-reveal>
+          <p class="eyebrow">Tối ưu sơ đồ cắt cho xưởng may</p>
+          <h1>Xếp rập sát<br>từng milimét.</h1>
+        </div>
+        <div class="hero-side" data-reveal>
+          <p class="lead">FabricForge đặt rập phi quy tắc lên tấm vải 6.000 × 1.500 mm, xoay tự do, giữ khe cắt tối thiểu 1 mm, và trả kết quả trong chưa tới 120 giây. Sơ đồ nào ra khỏi máy cũng đã qua một validator hình học độc lập.</p>
+          <div class="cta-row">
+            <a class="btn-pill" href="/app">Mở bàn tối ưu</a>
+            <a class="link-arrow" href="#so-do">Xem sơ đồ thật</a>
+          </div>
+        </div>
+      </div>
+      <div class="wrap hero-foot">
+        <p class="video-credit">Video nền: dây chuyền kéo sợi và dệt của Tổng Công ty CP Phong Phú, phát từ <a href="https://www.youtube.com/watch?v=duydav1cDEI" target="_blank" rel="noopener">kênh YouTube chính thức</a>.</p>
+        <button class="video-toggle" id="videoToggle" type="button" aria-pressed="false" hidden>Tạm dừng video</button>
+      </div>
+    </section>
+
+    <!-- Thước dây chạy theo cuộn trang -->
+    <div class="tape" aria-hidden="true">
+      <div class="tape-track" id="tapeTrack"></div>
+    </div>
+
+    <!-- Sơ đồ thật, có soi khe hẹp nhất -->
+    <section class="marker-sec" id="so-do">
+      <div class="wrap">
+        <div class="marker-head">
+          <h2 data-reveal>Một tấm vải.<br>Ba trăm hai mươi hai mảnh.</h2>
+          <dl class="counters" data-reveal aria-live="off">
+            <div><dt>Bộ hoàn chỉnh</dt><dd class="mono" id="cntSets">0</dd></div>
+            <div><dt>Vải được dùng</dt><dd class="mono" id="cntUse">0,00%</dd></div>
+          </dl>
+        </div>
+
+        <figure class="marker" data-reveal aria-labelledby="markerCap">
+          <div class="ruler" aria-hidden="true" id="ruler"></div>
+          <div class="sheet" id="sheet">
+            <svg id="markerSvg" viewBox="0 0 6000 1500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sơ đồ cắt thật: 322 mảnh rập trên tấm vải 6 mét"></svg>
+            <p class="sheet-status" id="sheetStatus">Đang tải sơ đồ…</p>
+          </div>
+          <div class="marker-bar">
+            <p class="readout" id="readout" aria-live="polite">Rê chuột hoặc chạm vào một mảnh để xem cả bộ của nó.</p>
+            <div class="marker-actions">
+              <button class="btn-line" id="replayBtn" type="button" disabled>Xếp lại</button>
+              <button class="btn-line btn-chalk" id="gapBtn" type="button" aria-pressed="false" disabled>Đang đo khe…</button>
+            </div>
+          </div>
+          <figcaption id="markerCap">Sơ đồ thật, không dựng lại: đề <span class="mono">set_000045</span>, engine <span class="mono">C3.1</span>, 100 giây. Khe hẹp nhất được đo lại ngay trong trình duyệt của bạn.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Ba khâu, vẽ như ba mảnh rập có đường may, canh sợi và dấu bấm -->
+    <section class="how" id="cach-hoat-dong">
+      <div class="wrap">
+        <h2 class="sec-title" data-reveal>Ba khâu, khâu nào cũng có người soát lại.</h2>
+        <div class="pieces">
+          <article class="pc" data-reveal>
+            <svg class="pc-art" viewBox="0 0 260 300" aria-hidden="true">
+              <path class="cut" pathLength="1" d="M40 20 C80 34 120 34 150 22 L214 30 C222 90 230 150 236 210 L226 280 L34 280 L22 200 C30 140 34 80 40 20 Z"/>
+              <path class="seam" d="M52 36 C86 48 120 48 150 38 L202 44 C209 98 216 152 221 208 L213 266 L46 266 L37 200 C44 144 48 90 52 36 Z"/>
+              <path class="grain" d="M130 96 V230 M122 106 L130 96 L138 106 M122 220 L130 230 L138 220"/>
+              <path class="notch" d="M22 160 L32 156 L32 164 Z M236 160 L226 156 L226 164 Z"/>
+              <text x="130" y="76" class="pc-tag">A</text>
+              <text x="130" y="252" class="pc-sub">NẠP RẬP · CẮT 1</text>
+            </svg>
+            <h3>Nạp rập</h3>
+            <p>Khổ vải và danh sách mảnh: đa giác lõm 3 đến 256 đỉnh hoặc hình tròn, tối đa 30 loại và 40 mảnh mỗi bộ. Dữ liệu sai định dạng bị chặn ngay ở cửa.</p>
+          </article>
+          <article class="pc" data-reveal>
+            <svg class="pc-art" viewBox="0 0 260 300" aria-hidden="true">
+              <path class="cut" pathLength="1" d="M24 250 C30 150 70 40 130 26 C190 40 230 150 236 250 C200 270 160 280 130 280 C100 280 60 270 24 250 Z"/>
+              <path class="seam" d="M40 242 C46 154 82 56 130 42 C178 56 214 154 220 242 C188 258 154 266 130 266 C106 266 72 258 40 242 Z"/>
+              <path class="grain" d="M130 70 V236 M122 80 L130 70 L138 80 M122 226 L130 236 L138 226"/>
+              <path class="notch" d="M130 26 L126 36 L134 36 Z M70 92 L80 96 L74 104 Z M190 92 L180 96 L186 104 Z"/>
+              <text x="130" y="140" class="pc-tag">B</text>
+              <text x="130" y="200" class="pc-sub">XẾP VÀ NÉN · CẮT 2</text>
+            </svg>
+            <h3>Xếp và nén</h3>
+            <p>Lõi <span class="mono">sparrow</span> tìm số bộ lớn nhất qua chuỗi bài toán xếp dải, <span class="mono">Trans-SLP</span> nén lại từng milimét. Mảnh chỉ vừa khi đặt xiên có bộ xếp riêng, và đường dự phòng <span class="mono">C1</span> nhận việc khi lõi chính gặp sự cố.</p>
+          </article>
+          <article class="pc" data-reveal>
+            <svg class="pc-art" viewBox="0 0 260 300" aria-hidden="true">
+              <path class="cut" pathLength="1" d="M30 30 L230 30 L230 200 C230 250 190 280 130 280 C70 280 30 250 30 200 Z"/>
+              <path class="seam" d="M44 44 L216 44 L216 198 C216 240 182 266 130 266 C78 266 44 240 44 198 Z"/>
+              <path class="grain" d="M130 84 V226 M122 94 L130 84 L138 94 M122 216 L130 226 L138 216"/>
+              <path class="notch" d="M80 30 L76 40 L84 40 Z M180 30 L176 40 L184 40 Z"/>
+              <path class="probe" d="M58 150 H202 M58 142 V158 M202 142 V158"/>
+              <text x="130" y="76" class="pc-tag">C</text>
+              <text x="130" y="186" class="pc-sub">KIỂM ĐỊNH · CẮT 1</text>
+            </svg>
+            <h3>Kiểm định</h3>
+            <p>Bộ kiểm định vector đo khe giữa mọi cặp mảnh và mép vải. Chế độ strict chỉ cần một lỗi là chấm cả sơ đồ bằng 0, nên không có kết quả “gần đúng”.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Luật đề, in trên một nhãn mác may vào áo -->
+    <section class="rules" id="dung-luat">
+      <div class="wrap rules-grid">
+        <div class="rules-copy" data-reveal>
+          <h2 class="sec-title">Luật đề, may thẳng vào sản phẩm.</h2>
+          <p>Như nhãn mác trong cổ áo: nhỏ, ít ai đọc, nhưng sai một dòng là cả lô bị trả về. Mỗi điều trên nhãn có test riêng trong repo.</p>
+          <p class="mono cmd">python -m pytest -q tests/test_spec_examples.py</p>
+        </div>
+        <div class="label-wrap" data-reveal>
+          <div class="care-label">
+            <p class="cl-brand">FabricForge</p>
+            <p class="cl-sub">Kiểm định 100% · chế độ strict</p>
+            <dl>
+              <div><dt>Xoay, không lật</dt><dd>Góc bất kỳ trong [0°, 360°). Ảnh gương hay đổi kích thước đều bị từ chối.</dd></div>
+              <div><dt>Khe dao 1 mm</dt><dd>Khoảng cách Euclid chính xác giữa mọi cặp mảnh, kể cả cùng bộ, dung sai 0,000001 mm. Chạm mép vải được phép.</dd></div>
+              <div><dt>Bộ hoàn chỉnh</dt><dd>Chỉ đếm bộ đủ mọi loại mảnh với đúng số lượng. Hình tròn xuất tâm, đa giác giữ thứ tự đỉnh.</dd></div>
+              <div><dt>Dưới 2 phút</dt><dd>Ngân sách 100 giây tính từ lúc khởi động, có hạn cứng. Không mạng, không nhận diện bộ test.</dd></div>
+            </dl>
+            <p class="cl-foot mono">VN · 6000 × 1500 · GAP 1.0</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bốn công cụ, mỗi công cụ một tab hồ sơ -->
+    <section class="tools" id="cong-cu">
+      <div class="wrap">
+        <div class="tools-top" data-reveal>
+          <h2 class="sec-title">Bốn bàn làm việc, một tập hồ sơ.</h2>
+          <p>Chạy offline trên máy của bạn. Không cần tài khoản, rập không rời khỏi máy.</p>
+        </div>
+        <div class="folder" data-reveal>
+          <div class="folder-tabs" role="tablist" aria-label="Công cụ">
+            <button role="tab" id="tab-opt" aria-controls="panel-opt" aria-selected="true">Tối ưu</button>
+            <button role="tab" id="tab-ab" aria-controls="panel-ab" aria-selected="false" tabindex="-1">So sánh A/B</button>
+            <button role="tab" id="tab-qa" aria-controls="panel-qa" aria-selected="false" tabindex="-1">Kiểm định</button>
+            <button role="tab" id="tab-ppj" aria-controls="panel-ppj" aria-selected="false" tabindex="-1">Ước tính vải</button>
+          </div>
+          <div class="folder-body">
+            <div class="panel" role="tabpanel" id="panel-opt" aria-labelledby="tab-opt" tabindex="0">
+              <div class="panel-text">
+                <h3>Nạp đề, đặt giờ, nhìn số bộ tăng.</h3>
+                <p>Đặt ngân sách thời gian, theo dõi số bộ tốt nhất theo thời gian thực, rồi xem sơ đồ đã kiểm định với khe hẹp nhất được đánh dấu. Tải về JSON đúng định dạng nộp bài.</p>
+              </div>
+              <svg class="panel-art" viewBox="0 0 320 180" aria-label="Biểu đồ minh hoạ: số bộ tốt nhất tăng theo bậc trong 100 giây" role="img">
+                <path class="axis" d="M30 150 H306 M30 150 V18"/>
+                <path class="step-line" d="M30 150 H48 V98 H74 V74 H110 V62 H150 V54 H196 V50 H246 V47 H306"/>
+                <text x="30" y="170" class="ax">0 s</text><text x="306" y="170" class="ax end">100 s</text>
+                <text x="36" y="22" class="ax start">bộ</text>
+                <circle cx="306" cy="47" r="4" class="dot"/>
+                <text x="300" y="38" class="ax end strong">23</text>
+              </svg>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-ab" aria-labelledby="tab-ab" tabindex="0" hidden>
+              <div class="panel-text">
+                <h3>Hai engine, cùng một đề.</h3>
+                <p>Đặt hai cấu hình cạnh nhau để thấy chênh lệch số bộ và diện tích vải thừa trước khi quyết định dùng bản nào cho xưởng.</p>
+                <p class="panel-note">Hình bên là minh hoạ giao diện, không phải số đo.</p>
+              </div>
+              <svg class="panel-art" viewBox="0 0 320 180" aria-label="Minh hoạ: hai thanh so sánh số bộ của engine A và B" role="img">
+                <text x="20" y="62" class="ax start">A</text><rect x="40" y="46" width="214" height="24" class="bar-a"/><text x="262" y="63" class="ax start strong">21 bộ</text>
+                <text x="20" y="118" class="ax start">B</text><rect x="40" y="102" width="234" height="24" class="bar-b"/><text x="282" y="119" class="ax start strong">23</text>
+              </svg>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-qa" aria-labelledby="tab-qa" tabindex="0" hidden>
+              <div class="panel-text">
+                <h3>Thả file vào, nhận danh sách vi phạm.</h3>
+                <p>Kiểm một file kết quả bất kỳ, kể cả của engine khác. Mỗi vi phạm kèm cặp mảnh và toạ độ hai điểm gần nhau nhất để sửa đúng chỗ.</p>
+                <p class="panel-note">Nhật ký bên là minh hoạ định dạng.</p>
+              </div>
+              <pre class="panel-log mono" aria-label="Minh hoạ nhật ký kiểm định"><span class="ok">đạt</span>   khe   set 7  piece2 ↔ piece5   1,000031 mm
+<span class="ok">đạt</span>   biên  set 12 piece9  x = 5998,72
+<span class="bad">lỗi</span>   khe   set 19 piece0 ↔ piece3   0,998402 mm
+      tại (4211,07; 803,55) ↔ (4212,05; 803,72)
+<span class="bad">n_strict = 0</span>  một lỗi là cả sơ đồ bị loại</pre>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-ppj" aria-labelledby="tab-ppj" tabindex="0" hidden>
+              <div class="panel-text">
+                <h3>Từ số bộ ra số tấm và tiền vải.</h3>
+                <p>Lấy số bộ đã kiểm định, tính số tấm cần trải cho một đơn hàng và chi phí vải sơ bộ để báo giá nhanh.</p>
+              </div>
+              <pre class="panel-log mono" aria-label="Minh hoạ phép tính số tấm vải">đơn hàng            1.200 bộ
+mỗi tấm               23 bộ
+số tấm cần trải       53 tấm   (1.200 ÷ 23, làm tròn lên)
+vải                  477 m²   (53 × 9 m²)</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Số liệu: vẽ đúng tỷ lệ, có khoảng tin cậy -->
+    <section class="honest" id="so-lieu">
+      <div class="wrap">
+        <h2 class="sec-title" data-reveal>Số liệu, vẽ đúng tỷ lệ.</h2>
+        <div class="figs">
+          <div class="fig" data-reveal><p class="fig-num">−10,54<small>%</small></p><p>vải thừa so với phiên bản trước, trên 150 ca kiểm tra chưa dùng để tinh chỉnh</p></div>
+          <div class="fig" data-reveal><p class="fig-num">600<small>/600</small></p><p>file kết quả được tái kiểm định ở chế độ strict, không sai lệch</p></div>
+          <div class="fig" data-reveal><p class="fig-num">&lt;120<small> s</small></p><p>cho mỗi đề, tính trọn từ lúc khởi động tiến trình</p></div>
+        </div>
+        <div class="honest-grid">
+          <div class="honest-body" data-reveal>
+            <p>Giảm 10,54% vải thừa không có nghĩa là giảm 10,54% tiền vải. Trên 150 ca, hiệu suất dùng vải tăng từ <span class="mono">77,38%</span> lên <span class="mono">79,76%</span>, tức tiết kiệm khoảng <span class="mono">32 m²</span> trên 150 tấm 9 m². Vẽ trên trục từ 0, chênh lệch trông nhỏ đúng như nó là.</p>
+            <p>Khoảng tin cậy 95% cho phần vải tiết kiệm là <span class="mono">+22,6</span> đến <span class="mono">+46,1 m²</span>, đo bằng bootstrap theo cụm. Nhật ký quyết định trong repo ghi cả những lần thử không thắng.</p>
+            <p class="fine">Kaggle CPU 4 vCPU, ngân sách 100 giây mỗi ca, ghép cặp AB/BA.</p>
+          </div>
+          <div class="charts" data-reveal>
+            <svg viewBox="0 0 440 150" role="img" aria-label="Hiệu suất dùng vải: bản trước 77,38%, bản hiện tại 79,76%, trục từ 0 đến 100%">
+              <text x="0" y="14" class="ch-title">Hiệu suất dùng vải, trục từ 0%</text>
+              <text x="0" y="52" class="ch-lbl">Bản trước</text>
+              <rect x="90" y="38" width="263" height="20" class="ch-old"/>
+              <text x="359" y="53" class="ch-val">77,38%</text>
+              <text x="0" y="92" class="ch-lbl">Hiện tại</text>
+              <rect x="90" y="78" width="271" height="20" class="ch-new"/>
+              <text x="367" y="93" class="ch-val">79,76%</text>
+              <path d="M90 112 V118 M175 112 V118 M260 112 V118 M345 112 V118 M430 112 V118" class="ch-tick"/>
+              <text x="90" y="134" class="ch-ax">0</text><text x="175" y="134" class="ch-ax">25</text><text x="260" y="134" class="ch-ax">50</text><text x="345" y="134" class="ch-ax">75</text><text x="430" y="134" class="ch-ax">100%</text>
+            </svg>
+            <svg viewBox="0 0 440 120" role="img" aria-label="Vải tiết kiệm trên 150 ca: ước lượng 32 mét vuông, khoảng tin cậy 95% từ 22,6 đến 46,1 mét vuông">
+              <text x="0" y="14" class="ch-title">Vải tiết kiệm trên 150 ca, khoảng tin cậy 95%</text>
+              <path d="M90 62 H430" class="ch-base"/>
+              <path d="M243.7 62 H403.5" class="ch-ci"/>
+              <path d="M243.7 52 V72 M403.5 52 V72" class="ch-ci-end"/>
+              <circle cx="307.6" cy="62" r="6" class="ch-dot"/>
+              <text x="307.6" y="42" class="ch-val mid">32 m²</text>
+              <text x="243.7" y="92" class="ch-ax">22,6</text><text x="403.5" y="92" class="ch-ax">46,1</text>
+              <text x="90" y="92" class="ch-ax">0</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chạy thử: phiếu lệnh -->
+    <section class="run" id="chay-thu">
+      <div class="wrap run-grid">
+        <div data-reveal>
+          <h2 class="sec-title">Chạy thử trên máy của bạn.</h2>
+          <p>Cần Python 3.10 trở lên. Sau khi server báo sẵn sàng, mở trình duyệt ở cổng 8000.</p>
+          <a class="btn btn-paper" href="/app">Mở bàn tối ưu</a>
+        </div>
+        <div class="ticket" data-reveal>
+          <div class="ticket-head">
+            <span>Phiếu lệnh</span>
+            <span class="mono">thư mục nesting/</span>
+          </div>
+          <pre class="mono" id="runCmd">pip install -r requirements.txt
+python web/server.py</pre>
+          <div class="ticket-foot">
+            <span class="mono">localhost:8000</span>
+            <button class="btn-line" id="copyBtn" type="button">Chép lệnh</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="/" aria-label="FabricForge, trang chủ">
+          <img src="/logo.svg" alt="" width="28" height="28">
+          <span>FabricForge</span>
+        </a>
+        <p>Solver xếp rập 2D phi quy tắc kèm bộ kiểm định hình học độc lập, chạy offline trên máy xưởng.</p>
+      </div>
+      <div>
+        <h3>Sản phẩm</h3>
+        <ul>
+          <li><a href="/app">Bàn tối ưu</a></li>
+          <li><a href="#so-do">Sơ đồ thật</a></li>
+          <li><a href="#cong-cu">Bốn công cụ</a></li>
+          <li><a href="#so-lieu">Số liệu thực nghiệm</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Dự án</h3>
+        <ul>
+          <li>Đội Ngũ Long Công Chúa</li>
+          <li>IT Hackathon 2026, ĐH Quốc tế</li>
+          <li><a href="https://github.com/kaitokid9569/IT-Hackathon-2026---Web-tinh-toan-det-may" target="_blank" rel="noopener">Mã nguồn trên GitHub</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Mã nguồn mở</h3>
+        <ul>
+          <li><a href="https://github.com/JeroenGar/sparrow" target="_blank" rel="noopener">sparrow</a> (MIT)</li>
+          <li><a href="https://github.com/JeroenGar/jagua-rs" target="_blank" rel="noopener">jagua-rs</a> (MPL-2.0)</li>
+          <li>Shapely, NumPy, SciPy, HiGHS</li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap foot-bottom">
+      <p>© 2026 Ngũ Long Công Chúa. Bài dự thi, không phải sản phẩm thương mại.</p>
+      <p>Video thuộc Tổng Công ty CP Phong Phú, nhúng từ YouTube. FabricForge không liên kết chính thức với Phong Phú.</p>
+    </div>
+  </footer>
+</body>
+</html>
